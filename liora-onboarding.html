@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liora Estratégia — Acompanhamento de Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --verde: #2A5F4F; --verde-escuro: #1C4035; --verde-claro: #3A7A65;
+    --ouro: #C9A96E; --ouro-claro: #E2C99A;
+    --creme: #F5F0E8; --branco: #FDFBF7; --cinza: #E8E2D8;
+    --texto: #1A2E28; --texto-leve: #5A7068;
+    --amarelo: #B8860B; --amarelo-bg: #FEF7E0;
+    --vermelho: #B03A2E; --vermelho-bg: #FDECEA;
+  }
+  body { background: var(--creme); color: var(--texto); font-family: 'Inter', sans-serif; font-weight: 300; min-height: 100vh; }
+
+  header {
+    background: var(--verde-escuro); padding: 32px 40px 28px;
+    display: flex; align-items: center; gap: 20px;
+    border-bottom: 1px solid rgba(201,169,110,0.25);
+  }
+  .logo-circle {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--verde); border: 1.5px solid var(--ouro);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+  }
+  .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
+  .header-text h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 300; color: var(--ouro-claro); letter-spacing: 0.08em; }
+  .header-text p { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-top: 3px; }
+
+  main { max-width: 720px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  .search-section { background: var(--branco); border: 1px solid var(--cinza); border-radius: 4px; padding: 32px 36px; margin-bottom: 40px; }
+  .search-section h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 400; color: var(--verde-escuro); margin-bottom: 6px; }
+  .search-section p { font-size: 0.8rem; color: var(--texto-leve); margin-bottom: 24px; letter-spacing: 0.02em; }
+  .input-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  input[type="text"] {
+    flex: 1; min-width: 200px; background: var(--creme); border: 1px solid var(--cinza);
+    border-radius: 3px; padding: 12px 16px; font-family: 'Inter', sans-serif;
+    font-size: 0.85rem; color: var(--texto); outline: none; transition: border-color 0.2s;
+  }
+  input[type="text"]::placeholder { color: #a0a8a4; }
+  input[type="text"]:focus { border-color: var(--ouro); }
+  button.buscar {
+    background: var(--verde); color: var(--ouro-claro); border: none; border-radius: 3px;
+    padding: 12px 28px; font-family: 'Inter', sans-serif; font-size: 0.8rem;
+    letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; white-space: nowrap;
+  }
+  button.buscar:hover { background: var(--verde-claro); }
+  button.buscar:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  #resultado { display: none; }
+  .empresa-card { background: var(--branco); border: 1px solid var(--cinza); border-radius: 4px; overflow: hidden; }
+  .empresa-header { background: var(--verde-escuro); padding: 24px 36px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .empresa-info h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; color: var(--ouro-claro); letter-spacing: 0.04em; }
+  .empresa-info span { font-size: 0.72rem; color: rgba(255,255,255,0.4); letter-spacing: 0.15em; text-transform: uppercase; }
+  .empresa-meta { text-align: right; font-size: 0.72rem; color: rgba(255,255,255,0.4); letter-spacing: 0.08em; line-height: 1.8; }
+  .empresa-meta strong { display: block; color: rgba(255,255,255,0.65); font-weight: 400; }
+
+  .timeline-wrap { padding: 36px 36px 40px; }
+  .timeline-label { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--texto-leve); margin-bottom: 28px; }
+  .steps { position: relative; padding-left: 28px; }
+  .steps::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 1px; background: var(--cinza); }
+  .step { position: relative; padding-bottom: 28px; display: flex; align-items: flex-start; gap: 20px; }
+  .step:last-child { padding-bottom: 0; }
+
+  .step-dot { position: absolute; left: -28px; top: 4px; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--cinza); background: var(--branco); display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 1; }
+  .step-dot.concluido { border-color: var(--verde); background: var(--verde); }
+  .step-dot.concluido::after { content: ''; width: 5px; height: 5px; background: white; border-radius: 50%; }
+  .step-dot.a-concluir { border-color: var(--amarelo); background: var(--branco); box-shadow: 0 0 0 3px rgba(184,134,11,0.12); }
+  .step-dot.a-concluir::after { content: ''; width: 5px; height: 5px; background: var(--amarelo); border-radius: 50%; }
+  .step-dot.atrasado { border-color: var(--vermelho); background: var(--branco); box-shadow: 0 0 0 3px rgba(176,58,46,0.12); }
+  .step-dot.atrasado::after { content: ''; width: 5px; height: 5px; background: var(--vermelho); border-radius: 50%; }
+
+  .step-body { flex: 1; }
+  .step-title { font-size: 0.88rem; font-weight: 400; color: var(--texto); letter-spacing: 0.01em; }
+  .step-title.inativo { color: var(--texto-leve); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; margin-top: 6px; }
+  .badge.concluido { background: #eaf4f0; color: var(--verde); border: 1px solid rgba(42,95,79,0.2); }
+  .badge.a-concluir { background: var(--amarelo-bg); color: var(--amarelo); border: 1px solid rgba(184,134,11,0.2); }
+  .badge.atrasado { background: var(--vermelho-bg); color: var(--vermelho); border: 1px solid rgba(176,58,46,0.2); }
+  .step-meta { margin-top: 6px; display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+  .step-meta span { font-size: 0.7rem; color: var(--texto-leve); letter-spacing: 0.04em; }
+  .step-meta span strong { font-weight: 500; color: var(--texto); }
+  .step-meta span.vencido strong { color: var(--vermelho); }
+
+  .empresa-footer { border-top: 1px solid var(--cinza); padding: 18px 36px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .empresa-footer p { font-size: 0.72rem; color: var(--texto-leve); letter-spacing: 0.04em; }
+  .progresso-wrap { display: flex; align-items: center; gap: 10px; }
+  .progresso-barra { width: 120px; height: 3px; background: var(--cinza); border-radius: 10px; overflow: hidden; }
+  .progresso-fill { height: 100%; background: var(--ouro); border-radius: 10px; transition: width 0.6s ease; }
+  .progresso-pct { font-size: 0.72rem; color: var(--ouro); font-weight: 500; letter-spacing: 0.04em; }
+
+  .aviso { text-align: center; padding: 40px 24px; color: var(--texto-leve); font-size: 0.85rem; letter-spacing: 0.04em; background: var(--branco); border: 1px solid var(--cinza); border-radius: 4px; display: none; }
+
+  .loading { text-align: center; padding: 20px; font-size: 0.8rem; color: var(--texto-leve); letter-spacing: 0.08em; display: none; }
+
+  footer.rodape { text-align: center; padding: 32px; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--texto-leve); border-top: 1px solid var(--cinza); }
+
+  @media (max-width: 560px) {
+    header { padding: 24px 20px; }
+    main { padding: 32px 16px 60px; }
+    .search-section, .timeline-wrap, .empresa-footer { padding-left: 20px; padding-right: 20px; }
+    .empresa-header { padding: 20px; flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-circle">
+    <img src="Logo_Liora_oficial.png" alt="Liora" onerror="this.style.display='none'">
+  </div>
+  <div class="header-text">
+    <h1>Liora Estratégia</h1>
+    <p>Acompanhamento de Onboarding</p>
+  </div>
+</header>
+
+<main>
+  <section class="search-section">
+    <h2>Consulte seu processo</h2>
+    <p>Informe o CNPJ ou nome da empresa para acompanhar o andamento do seu onboarding.</p>
+    <div class="input-row">
+      <input type="text" id="busca" placeholder="CNPJ ou nome da empresa" />
+      <button class="buscar" id="btn-buscar" onclick="buscar()">Consultar</button>
+    </div>
+  </section>
+
+  <div id="loading" class="loading">Consultando...</div>
+  <div id="vazio" class="aviso">Nenhuma empresa encontrada. Verifique o CNPJ ou nome informado.</div>
+  <div id="erro" class="aviso">Não foi possível carregar os dados. Tente novamente em instantes.</div>
+
+  <div id="resultado">
+    <div class="empresa-card">
+      <div class="empresa-header">
+        <div class="empresa-info">
+          <h3 id="emp-nome">—</h3>
+          <span id="emp-cnpj">—</span>
+        </div>
+        <div class="empresa-meta">
+          <span>Responsável</span>
+          <strong id="emp-responsavel">—</strong>
+          <span id="emp-inicio">—</span>
+        </div>
+      </div>
+      <div class="timeline-wrap">
+        <p class="timeline-label">Etapas do processo</p>
+        <div class="steps" id="steps-container"></div>
+      </div>
+      <div class="empresa-footer">
+        <p>Dúvidas? Fale com sua gestora de conta.</p>
+        <div class="progresso-wrap">
+          <div class="progresso-barra"><div class="progresso-fill" id="prog-fill" style="width:0%"></div></div>
+          <span class="progresso-pct" id="prog-pct">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="rodape">© Liora Estratégia — Todos os direitos reservados</footer>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────
+const SHEET_ID = '1hzLdsoEuGPvE-xcqk3h-GH8MGm8NLqSYCBr6vOYREaM';
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sheet1`;
+
+// Títulos das 8 etapas (colunas E a L = índices 4 a 11)
+const ETAPAS = [
+  '1. Contrato assinado',
+  '2. Acessos bancários configurados',
+  '3. Certificado digital recebido',
+  '4. Acessos a sistemas diversos configurados',
+  '5. Plano de contas validado',
+  '6. Parametrização do sistema em andamento',
+  '7. Onboarding em fase final',
+  '8. Onboarding concluído'
+];
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.trim().split('\n');
+  for (const line of lines) {
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+      else { cur += c; }
+    }
+    cols.push(cur.trim());
+    rows.push(cols);
+  }
+  return rows;
+}
+
+function parseDate(str) {
+  if (!str) return null;
+  // aceita DD/MM/AAAA
+  const m = str.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (!m) return null;
+  return new Date(m[3], m[2] - 1, m[1]);
+}
+
+function isAtrasado(previsaoStr) {
+  const d = parseDate(previsaoStr);
+  if (!d) return false;
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  return d < hoje;
+}
+
+// Cada célula de etapa tem formato: "status | DD/MM/AAAA | Responsável"
+// status: concluido | a-concluir | nao-iniciado
+function parseEtapa(raw) {
+  if (!raw || raw.startsWith('[')) return { status: 'nao-iniciado', data: null, resp: null };
+  const parts = raw.split('|').map(s => s.trim());
+  return {
+    status: parts[0] || 'nao-iniciado',
+    data:   parts[1] || null,
+    resp:   parts[2] || null,
+  };
+}
+
+function resolveStatus(etapa) {
+  if (etapa.status === 'concluido') return 'concluido';
+  if (etapa.status === 'a-concluir') return isAtrasado(etapa.data) ? 'atrasado' : 'a-concluir';
+  if (etapa.status === 'nao-iniciado') return isAtrasado(etapa.data) ? 'atrasado' : 'nao-iniciado';
+  return 'nao-iniciado';
+}
+
+const badgeLabel = { concluido: 'Concluído', 'a-concluir': 'A concluir', atrasado: 'Prazo vencido' };
+
+// ─── BUSCA ────────────────────────────────────────────────────────────────
+async function buscar() {
+  const val = document.getElementById('busca').value.trim().toLowerCase();
+  if (!val) return;
+
+  // UI: loading
+  ['vazio','erro','resultado'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('btn-buscar').disabled = true;
+
+  let rows;
+  try {
+    const res = await fetch(SHEET_URL);
+    if (!res.ok) throw new Error('fetch');
+    const text = await res.text();
+    rows = parseCSV(text);
+  } catch {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('erro').style.display = 'block';
+    document.getElementById('btn-buscar').disabled = false;
+    return;
+  }
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('btn-buscar').disabled = false;
+
+  // Pula cabeçalho (linha 0) e linha de exemplo (linha 1 se começar com "[")
+  const dados = rows.slice(1).filter(r => r[0] && !r[0].startsWith('['));
+
+  const valNorm = val.replace(/\D/g, '');
+  const empresa = dados.find(r => {
+    const nome = (r[0] || '').toLowerCase();
+    const cnpj = (r[1] || '').replace(/\D/g, '');
+    return nome.includes(val) || (valNorm && cnpj.includes(valNorm));
+  });
+
+  if (!empresa) {
+    document.getElementById('vazio').style.display = 'block';
+    return;
+  }
+
+  // Preenche cabeçalho
+  document.getElementById('emp-nome').textContent = empresa[0] || '—';
+  document.getElementById('emp-cnpj').textContent = empresa[1] || '—';
+  document.getElementById('emp-responsavel').textContent = empresa[2] || '—';
+  document.getElementById('emp-inicio').textContent = empresa[3] ? 'Início: ' + empresa[3] : '—';
+
+  // Monta timeline
+  const container = document.getElementById('steps-container');
+  container.innerHTML = '';
+  let concluidos = 0;
+
+  ETAPAS.forEach((titulo, i) => {
+    const raw = empresa[4 + i] || '';
+    const etapa = parseEtapa(raw);
+    const st = resolveStatus(etapa);
+    if (st === 'concluido') concluidos++;
+
+    const dotClass = st === 'concluido' ? 'concluido' : st === 'a-concluir' ? 'a-concluir' : st === 'atrasado' ? 'atrasado' : '';
+    const label = badgeLabel[st] || null;
+    const vencido = st === 'atrasado';
+
+    let dataHtml = '';
+    if (st === 'concluido' && etapa.data) {
+      dataHtml = `<span><strong>${etapa.data}</strong></span>`;
+    } else if (etapa.data) {
+      dataHtml = `<span class="${vencido ? 'vencido' : ''}">Previsão: <strong>${etapa.data}</strong></span>`;
+    }
+    const respHtml = etapa.resp ? `<span>Responsável: <strong>${etapa.resp}</strong></span>` : '';
+
+    const step = document.createElement('div');
+    step.className = 'step';
+    step.innerHTML = `
+      <div class="step-dot ${dotClass}"></div>
+      <div class="step-body">
+        <div class="step-title ${st === 'nao-iniciado' ? 'inativo' : ''}">${titulo}</div>
+        ${label ? `<span class="badge ${st}">${label}</span>` : ''}
+        <div class="step-meta">${dataHtml}${respHtml}</div>
+      </div>`;
+    container.appendChild(step);
+  });
+
+  const pct = Math.round((concluidos / ETAPAS.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+
+  document.getElementById('resultado').style.display = 'block';
+  document.getElementById('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.getElementById('busca').addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
+</script>
+</body>
+</html>
